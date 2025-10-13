@@ -1,0 +1,40 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('vans', function (Blueprint $table) {
+            $table->id();
+            $table->string('owner');
+            $table->string('make');
+            $table->string('class');
+            $table->year('year');
+            $table->string('color');
+            $table->integer('seats');
+            $table->string('engine_cc');
+            $table->string('fuel_used');
+            $table->string('contact_number');
+            $table->string('address');
+            $table->string('transmission');
+            $table->decimal('price', 10, 2);
+            $table->string('image_path')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('vans');
+    }
+};
