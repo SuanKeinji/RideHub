@@ -15,11 +15,11 @@ class Suv extends Model
         'user_id',
         'owner',
         'make',
+        'model',
         'class',
         'year',
         'color',
         'seats',
-        'engine_cc',
         'fuel_used',
         'contact_number',
         'address',
@@ -28,7 +28,6 @@ class Suv extends Model
         'image_path',
         'availability_status',
         'vehicle_id',
-        'status',
     ];
 
     public function user()

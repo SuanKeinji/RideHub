@@ -7,25 +7,28 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .admin-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            background: url('https://images.unsplash.com/photo-1495435229349-e86db7bfa013?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y2FyJTIwYmFja2dyb3VuZHxlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000') 
+                no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(2px);
         }
     </style>
 </head>
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-black text-white px-6 py-4">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center space-x-6">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-car text-white text-3xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-3xl font-bold">RideHub</h1>
-                    <p class="text-xs text-gray-300">ADMINISTRATION</p>
+<body>
+    <nav class="bg-black text-white px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center h-20">
+            <div class="flex items-center space-x-3">
+                <div class="h-full flex items-center">
+                    <img src="{{ asset('logo.png') }}" alt="RideHub Logo" class="logo-img h-[80px] w-auto object-contain" />
                 </div>
             </div>
-              <div class="hidden md:flex items-center space-x-8">
+            <div class="hidden md:flex items-center space-x-8">
                 <a href="{{ route('admin-dashboard') }}" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors font-semibold">DASHBOARD</a>
                 <a href="{{ route('admin-dashboard') }}" class="hover:text-blue-400 transition-colors bg-blue-600 px-3 py-1 rounded">ADMIN</a>
                 <form method="POST" action="{{ route('admin.logout') }}" class="inline">
@@ -33,11 +36,14 @@
                     <button type="submit" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">LOGOUT</button>
                 </form>
             </div>
+
+            <div class="md:hidden">
+                <i class="fas fa-bars text-xl"></i>
+            </div>
         </div>
     </nav>
 
-    <!-- Header -->
-    <div class="admin-gradient py-16 px-4">
+    <div class="py-16">
         <div class="max-w-7xl mx-auto text-center text-white">
             <h1 class="text-4xl font-bold mb-4">All Car Owners</h1>
             <p class="text-xl">Complete list of all registered car owners</p>
@@ -45,23 +51,35 @@
     </div>
 
     <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        @forelse($carOwners as $owner)
-        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 p-4">
-            <h2 class="text-lg font-semibold mb-2">{{ $owner->carOwner->firstname ?? 'N/A' }} {{ $owner->carOwner->lastname ?? '' }}</h2>
-            <p class="text-gray-600 mb-1"><strong>Gender:</strong> {{ $owner->carOwner->gender ?? 'N/A' }}</p>
-            <p class="text-gray-600 mb-1"><strong>Date of Birth:</strong> {{ $owner->carOwner->dob ?? 'N/A' }}</p>
-            <p class="text-gray-600 mb-1"><strong>Contact Number:</strong> {{ $owner->carOwner->contact_number ?? 'N/A' }}</p>
-            <p class="text-gray-600 mb-1"><strong>Address:</strong> {{ $owner->carOwner->address ?? 'N/A' }}</p>
-            <p class="text-gray-600 mb-1"><strong>Zip Code:</strong> {{ $owner->carOwner->zip_code ?? 'N/A' }}</p>
-            <p class="text-gray-600 mb-1"><strong>Email:</strong> {{ $owner->email ?? 'N/A' }}</p>
-            <p class="inline-block px-3 py-1 rounded-full text-xs font-semibold {{ $owner->banned_at ? 'bg-red-200 text-red-700' : 'bg-green-200 text-green-700' }}">
+    <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    @forelse($carOwners as $owner)
+    <div class="bg-[rgba(33,34,41,0.95)] rounded-2xl shadow-sm hover:shadow-xl hover:shadow-gray-400 transition-all duration-300 p-6">
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-id-card text-indigo-500 text-lg"></i>
+                <h2 class="text-lg font-semibold text-white">
+                    {{ $owner->carOwner->firstname ?? 'N/A' }} {{ $owner->carOwner->lastname ?? '' }}
+                </h2>
+            </div>
+            <span class="px-3 py-1 text-xs rounded-full font-semibold 
+                {{ $owner->banned_at ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600' }}">
                 {{ $owner->banned_at ? 'Banned' : 'Active' }}
-            </p>
+            </span>
         </div>
-        @empty
-        <p class="text-center text-gray-500 col-span-full">No car owners found.</p>
-        @endforelse
+
+        <div class="space-y-4 text-sm text-white">
+            <p><i class="fa fa-venus-mars mr-2 text-indigo-500"></i><strong>Gender:</strong> {{ $owner->carOwner->gender ?? 'N/A' }}</p>
+            <p><i class="fa fa-cake-candles mr-2 text-indigo-500"></i><strong>Date of Birth:</strong> {{ $owner->carOwner->dob ?? 'N/A' }}</p>
+            <p><i class="fa fa-phone mr-2 text-indigo-500"></i><strong>Contact Number:</strong> {{ $owner->carOwner->contact_number ?? 'N/A' }}</p>
+            <p><i class="fa fa-map-marker-alt mr-2 text-indigo-500"></i><strong>Address:</strong> {{ $owner->carOwner->address ?? 'N/A' }}</p>
+            <p><i class="fa fa-location-pin mr-2 text-indigo-500"></i><strong>Zip Code:</strong> {{ $owner->carOwner->zip_code ?? 'N/A' }}</p>
+            <p><i class="fa fa-envelope mr-2 text-indigo-500"></i><strong>Email:</strong> {{ $owner->email ?? 'N/A' }}</p>
+        </div>
     </div>
+    @empty
+    <p class="text-center text-white col-span-full">No car owners found.</p>
+    @endforelse
+</div>
+
 </body>
 </html>

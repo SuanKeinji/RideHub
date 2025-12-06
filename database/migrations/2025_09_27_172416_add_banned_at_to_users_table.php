@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->timestamp('banned_at')->nullable();
+            if (!Schema::hasColumn('users', 'banned_at')) {
+                $table->timestamp('banned_at')->nullable();
+            }
         });
     }
 

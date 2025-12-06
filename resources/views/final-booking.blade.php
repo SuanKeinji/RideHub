@@ -8,12 +8,19 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .hero-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            background: url('https://images.unsplash.com/photo-1495435229349-e86db7bfa013?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y2FyJTIwYmFja2dyb3VuZHxlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000') 
+                no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(2px);
         }
-
         .summary-container {
-            background: white;
+            background: rgba(33,34,41,0.95);
             border-radius: 12px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             padding: 32px;
@@ -22,7 +29,7 @@
         .section-title {
             font-size: 20px;
             font-weight: 700;
-            color: #1f2937;
+            color: white;
             margin-bottom: 20px;
             padding-bottom: 12px;
             border-bottom: 3px solid #e5e7eb;
@@ -45,22 +52,22 @@
             display: flex;
             justify-content: space-between;
             padding: 12px 0;
-            border-bottom: 1px solid #f3f4f6;
+            border-bottom: 1px solid #797979ff;
         }
 
         .summary-label {
             font-weight: 600;
-            color: #4b5563;
+            color: white;
         }
 
         .summary-value {
-            color: #1f2937;
+            color: #bebfc0ff;
             font-weight: 500;
         }
 
         .cost-breakdown {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
+            background: rgba(33,34,41,0.95);
+            border: 2px solid #797979ff;
             border-radius: 8px;
             padding: 20px;
             margin: 24px 0;
@@ -74,12 +81,12 @@
 
         .cost-label {
             font-weight: 500;
-            color: #374151;
+            color: white;
         }
 
         .cost-value {
             font-weight: 600;
-            color: #1f2937;
+            color: #bebfc0ff;
         }
 
         .total-cost {
@@ -123,7 +130,7 @@
     </style>
 </head>
 
-<body class="bg-gray-50">
+<body>
     <!-- Navigation -->
     <nav class="bg-black text-white px-6 py-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -244,7 +251,7 @@
                             <span class="cost-value">PHP {{ number_format(($vehicle->price ?? 0) * $durationDays, 2) }}</span>
                         </div>
                         <div class="cost-item">
-                            <span class="cost-label">System Fee (15%):</span>
+                            <span class="cost-label">System Fee:</span>
                             <span class="cost-value">PHP {{ number_format((($vehicle->price ?? 0) * $durationDays) * 0.15, 2) }}</span>
                         </div>
                         @if($bookingData['additional_driver'])
@@ -260,9 +267,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-            <!-- Action Buttons -->
+                                <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row gap-4 justify-between items-center pt-6 border-t">
                 <a href="{{ route('browse-available-cars') }}" class="btn-secondary">
                     <i class="fas fa-arrow-left mr-2"></i>Back to Browse
@@ -280,6 +285,9 @@
 
                 </div>
             </div>
+                </div>
+
+
 
 
             <!-- Important Notes -->

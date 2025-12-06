@@ -12,15 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('autos', function (Blueprint $table) {
-            $table->enum('status', ['pending', 'approved', 'denied'])->default('pending');
+            $table->string('model')->after('make');
         });
 
         Schema::table('suvs', function (Blueprint $table) {
-            $table->enum('status', ['pending', 'approved', 'denied'])->default('pending');
+            $table->string('model')->after('make');
         });
 
         Schema::table('vans', function (Blueprint $table) {
-            $table->enum('status', ['pending', 'approved', 'denied'])->default('pending');
+            $table->string('model')->after('make');
         });
     }
 
@@ -30,15 +30,15 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('autos', function (Blueprint $table) {
-            $table->dropColumn('status');
+            $table->dropColumn('model');
         });
 
         Schema::table('suvs', function (Blueprint $table) {
-            $table->dropColumn('status');
+            $table->dropColumn('model');
         });
 
         Schema::table('vans', function (Blueprint $table) {
-            $table->dropColumn('status');
+            $table->dropColumn('model');
         });
     }
 };

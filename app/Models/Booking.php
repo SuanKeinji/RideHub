@@ -21,6 +21,8 @@ class Booking extends Model
         'total_amount',
         'additional_driver',
         'notes',
+        'cancellation_reason',
+        'cancellation_comments',
     ];
 
 

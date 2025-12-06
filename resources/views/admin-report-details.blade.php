@@ -7,11 +7,18 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .admin-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            flex-direction: column;
+            background: url('https://images.unsplash.com/photo-1495435229349-e86db7bfa013?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y2FyJTIwYmFja2dyb3VuZHxlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000') 
+                no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(2px);
         }
         .report-card {
-            background: white;
+            background: rgba(33,34,41,0.95);
             border-radius: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
             padding: 24px;
@@ -25,12 +32,12 @@
             text-transform: uppercase;
         }
         .status-pending {
-            background-color: #fef3c7;
-            color: #92400e;
+            background-color: #dfb614ff;
+            color: #ffffffff;
         }
         .status-warned {
-            background-color: #fed7d7;
-            color: #991b1b;
+            background-color: #991b1b;
+            color: #fed7d7;
         }
         .status-banned {
             background-color: #fecaca;
@@ -47,37 +54,37 @@
 </head>
 <body class="bg-gray-50">
     <!-- Navigation -->
-    <nav class="bg-black text-white px-6 py-4">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center space-x-6">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-car text-white text-3xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-3xl font-bold">RideHub</h1>
-                    <p class="text-xs text-gray-300">ADMINISTRATION</p>
+    <nav class="bg-black text-white px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center h-20">
+            <div class="flex items-center space-x-3">
+                <div class="h-full flex items-center">
+                    <img src="{{ asset('logo.png') }}" alt="RideHub Logo" class="logo-img h-[80px] w-auto object-contain" />
                 </div>
             </div>
             <div class="hidden md:flex items-center space-x-8">
-                <a href="{{ route('admin-dashboard') }}" class="hover:text-blue-400 transition-colors font-semibold">
-                    <i class="fas fa-arrow-left mr-1"></i>Back to Dashboard
-                </a>
-                <a href="#" class="hover:text-blue-400 transition-colors">REPORTS</a>
-                <a href="#" class="hover:text-blue-400 transition-colors">SETTINGS</a>
-                <a href="#" class="hover:text-blue-400 transition-colors">EN</a>
+                <a href="{{ route('admin-dashboard') }}" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors font-semibold">DASHBOARD</a>
+                <a href="{{ route('admin-dashboard') }}" class="hover:text-blue-400 transition-colors bg-blue-600 px-3 py-1 rounded">ADMIN</a>
                 <form method="POST" action="{{ route('admin.logout') }}" class="inline">
                     @csrf
-                    <button type="submit" class="hover:text-blue-400 transition-colors">LOGOUT</button>
+                    <button type="submit" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">LOGOUT</button>
                 </form>
+            </div>
+
+            <div class="md:hidden">
+                <i class="fas fa-bars text-xl"></i>
             </div>
         </div>
     </nav>
-
+        <div class="mb-6">
+            <a href="{{ route('admin-dashboard') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors ml-10 mt-6">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+        </div>
     <!-- Header -->
-    <div class="admin-gradient py-16 px-4">
+    <div class="py-16 px-4">
         <div class="max-w-4xl mx-auto text-center text-white">
-            <h1 class="text-4xl font-bold mb-4">Customer Report Details</h1>
-            <p class="text-xl">View all complaints against this customer</p>
+            <h1 class="text-4xl font-bold mb-4">Car Owner Report Details</h1>
+            <p class="text-xl">View all complaints against this car owner</p>
         </div>
     </div>
 
@@ -135,7 +142,7 @@
 
         <!-- Reports List -->
         <div class="report-card">
-            <h3 class="text-xl font-bold text-gray-900 mb-6">
+            <h3 class="text-xl font-bold text-gray-300 mb-6">
                 <i class="fas fa-list mr-2 text-red-600"></i>All Complaints ({{ $reports->count() }})
             </h3>
             @forelse($reports as $report)
@@ -157,6 +164,7 @@
                     <div class="ml-11">
                         <h4 class="font-medium text-gray-900 mb-2">{{ $report->subject }}</h4>
                         <p class="text-gray-700 mb-3">{{ $report->details }}</p>
+
                         <div class="flex items-center justify-between text-sm text-gray-500">
                             <span>{{ \Carbon\Carbon::parse($report->created_at)->format('M d, Y H:i') }}</span>
                             @if($report->status === 'pending')
@@ -177,6 +185,30 @@
                                 </div>
                             @endif
                         </div>
+
+                        <!-- Display uploaded images -->
+                        @if($report->image1_path || $report->image2_path || $report->image3_path)
+                            <div class="mt-3">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Supporting Images:</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    @if($report->image1_path)
+                                        <div class="relative">
+                                            <img src="{{ asset($report->image1_path) }}" alt="Supporting Image 1" class="w-full h-32 object-cover rounded-lg border cursor-pointer" onclick="openModal('{{ asset($report->image1_path) }}')">
+                                        </div>
+                                    @endif
+                                    @if($report->image2_path)
+                                        <div class="relative">
+                                            <img src="{{ asset($report->image2_path) }}" alt="Supporting Image 2" class="w-full h-32 object-cover rounded-lg border cursor-pointer" onclick="openModal('{{ asset($report->image2_path) }}')">
+                                        </div>
+                                    @endif
+                                    @if($report->image3_path)
+                                        <div class="relative">
+                                            <img src="{{ asset($report->image3_path) }}" alt="Supporting Image 3" class="w-full h-32 object-cover rounded-lg border cursor-pointer" onclick="openModal('{{ asset($report->image3_path) }}')">
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
             @empty
@@ -187,5 +219,40 @@
             @endforelse
         </div>
     </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="relative max-w-4xl max-h-screen p-4">
+            <button onclick="closeModal()" class="absolute top-2 right-2 bg-white text-black rounded-full w-8 h-8 flex items-center justify-center hover:bg-gray-200 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="modalImage" src="" alt="Full Size Image" class="max-w-full max-h-full object-contain">
+        </div>
+    </div>
+
+    <script>
+        function openModal(imageSrc) {
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('imageModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside the image
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal with ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
 </body>
 </html>

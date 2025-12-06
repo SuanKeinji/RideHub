@@ -10,6 +10,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CarOwnerController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CarController;
+use App\Http\Controllers\CarFilterController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,22 +46,23 @@ Route::get('/admin-login', fn() => view('auth.admin-login'))->name('admin.login'
 Route::post('/admin-login', [AuthController::class, 'login'])->name('admin.login.post');
 
 Route::middleware('auth:admin')->group(function () {
-    Route::get('/admin-dashboard', [AdminController::class, 'dashboard'])->name('admin-dashboard');
-    Route::get('/admin/pending-vehicles', [AdminController::class, 'viewPendingVehicles'])->name('admin.pending-vehicles');
-    Route::post('/admin/vehicles/{id}/accept', [AdminController::class, 'acceptVehicle'])->name('admin.accept-vehicle');
-    Route::post('/admin/vehicles/{id}/deny', [AdminController::class, 'denyVehicle'])->name('admin.deny-vehicle');
+Route::get('/admin-dashboard', [AdminController::class, 'dashboard'])->name('admin-dashboard');
 
     // Reports
     Route::post('/admin/reports/{id}/warn', [AdminController::class, 'warnReport'])->name('admin.report.warn');
     Route::post('/admin/reports/{id}/ban', [AdminController::class, 'banReport'])->name('admin.report.ban');
     Route::get('/admin/reports/user/{userId}', [AdminController::class, 'viewUserReports'])->name('admin.view.user.reports');
     Route::get('/admin/reported-customers', [AdminController::class, 'viewReportedCustomers'])->name('admin.reported-customers');
+    Route::get('/admin/reported-car-owners', [AdminController::class, 'viewReportedCarOwners'])->name('admin.reported-car-owners');
     Route::post('/admin/users/{userId}/ban', [AdminController::class, 'banUser'])->name('admin.ban.user');
 
     // Admin lists
     Route::get('/admin/car-owners-list', [AdminController::class, 'listAllCarOwners'])->name('admin.car-owners.list');
     Route::get('/admin/customers-list', [AdminController::class, 'listAllCustomers'])->name('admin.customers.list');
     Route::get('/admin/cars-list', [AdminController::class, 'listAllCars'])->name('admin.cars.list');
+    Route::get('/admin/active-bookings-list', [AdminController::class, 'listActiveBookings'])->name('admin.active-bookings.list');
+    Route::get('/admin/cancelled-bookings-list', [AdminController::class, 'listCancelledBookings'])->name('admin.cancelled-bookings.list');
+    Route::get('/admin/banned-users', [AdminController::class, 'listBannedUsers'])->name('admin.banned-users');
 
     // Logout
     Route::post('/admin/logout', function () {
@@ -81,9 +83,14 @@ Route::middleware('auth:admin')->group(function () {
 Route::middleware('auth')->group(function () {
     // Dashboard redirect based on user type
     Route::get('/dashboard', function () {
-        return Auth::user()->user_type === 'car_owner'
-            ? redirect()->route('car-owner-dashboard')
-            : redirect()->route('car-filter-dashboard');
+        $user = Auth::user();
+        if ($user->user_type === 'car_owner') {
+            return redirect()->route('car-owner-dashboard');
+        } elseif ($user->user_type === 'customer') {
+            return redirect()->route('car-filter-dashboard');
+        } else {
+            return redirect('/personal-info');
+        }
     })->name('dashboard');
 
     // Logout
@@ -101,6 +108,10 @@ Route::middleware('auth')->group(function () {
     */
     Route::middleware('is_car_owner')->group(function () {
         Route::get('/car-owner-dashboard', [CarOwnerController::class, 'index'])->name('car-owner-dashboard');
+        Route::get('/car-owner-bookings', [CarOwnerController::class, 'viewBookings'])->name('car-owner-bookings');
+        Route::post('/car-owner-bookings/{booking_id}/complete', [CarOwnerController::class, 'completeBooking'])->name('car-owner-bookings.complete');
+        Route::get('/car-owner-cancellations', [CarOwnerController::class, 'viewCancellations'])->name('car-owner-cancellations');
+        Route::post('/car-owner-cancellations/{booking_id}/handle', [CarOwnerController::class, 'handleCancellation'])->name('car-owner-cancellations.handle');
 
         // ✅ Fixed routes for car owner
         Route::get('/manage-cars', [CarController::class, 'viewCarListings'])->name('manage.cars');
@@ -110,7 +121,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/cars', [CarController::class, 'store'])->name('cars.store');
         Route::get('/cars', [CarController::class, 'index'])->name('cars.index');
         Route::get('/cars/create', [CarController::class, 'create'])->name('cars.create');
-        Route::put('/cars/{id}/availability', [CarController::class, 'updateAvailability'])->name('cars.update-availability');
+        Route::put('/cars/{vehicle_id}/availability', [CarController::class, 'updateAvailability'])->name('cars.update-availability');
+        Route::get('/vehicle-registration-success', [CarController::class, 'vehicleRegistrationSuccess'])->name('vehicle-registration-success');
+        Route::post('/store-vehicle-session', [CarController::class, 'storeVehicleSession'])->name('store-vehicle-session');
+        Route::get('/car-registration-payment', function () {
+            return view('car-registration-payment');
+        })->name('car-registration-payment');
+        Route::post('/confirm-vehicle-registration', [CarController::class, 'confirmVehicleRegistration'])->name('confirm-vehicle-registration');
+        Route::get('/view-rented-cars', [CarController::class, 'viewRentedCars'])->name('view-rented-cars');
     });
 
     /*
@@ -120,8 +138,19 @@ Route::middleware('auth')->group(function () {
     */
     Route::middleware('is_customer')->group(function () {
         Route::get('/customer-profile', [CustomerController::class, 'profile'])->name('customer-profile');
+        Route::post('/customer-profile/update-avatar', [CustomerController::class, 'updateAvatar'])->name('customer-profile.update-avatar');
         Route::get('/reservation-lists', [CustomerController::class, 'viewReservations'])->name('reservation-lists');
+        Route::get('/transaction-history', [CustomerController::class, 'viewTransactionHistory'])->name('transaction-history');
+        Route::get('/view-reservations-by-vehicle/{vehicle_id}', [CustomerController::class, 'viewReservationsByVehicle'])->name('view-reservations-by-vehicle');
         Route::get('/view-reservation/{booking_id}', [CustomerController::class, 'viewReservation'])->name('view-reservation');
+        route::get('/cancel-booking/{booking_id}', [CustomerController::class, 'cancelBooking'])->name('cancel-booking');
+        Route::post('/cancel-booking/{booking_id}', [CustomerController::class, 'processCancelForm'])->name('cancel.booking');
+        Route::get('/booking/{id}/cancel', [BookingController::class, 'cancelForm'])
+             ->name('cancel.booking.form');
+
+        // Customer dashboard
+        Route::get('/car-filter-dashboard', [CarFilterController::class, 'index'])->name('car-filter-dashboard');
+        Route::post('/car-filter-dashboard', [CarFilterController::class, 'filter'])->name('car-filter.filter');
     });
 
     /*
@@ -129,7 +158,6 @@ Route::middleware('auth')->group(function () {
     | Shared Routes (for both)
     |--------------------------------------------------------------------------
     */
-    Route::get('/car-filter-dashboard', fn() => view('car-filter-dashboard'))->name('car-filter-dashboard');
     Route::get('/browse-available-cars', [CarController::class, 'browseAvailableCars'])->name('browse-available-cars');
 
     // Booking process
@@ -143,6 +171,9 @@ Route::middleware('auth')->group(function () {
     // Stats
     Route::get('/stats', [StatsController::class, 'index'])->name('stats.page');
 
+    // Transaction History (for both customers and car owners)
+    Route::get('/transaction-history', [CustomerController::class, 'viewTransactionHistory'])->name('transaction-history');
+
     // Personal info
     Route::get('/personal-info', [PersonalInfoController::class, 'show'])->name('personal-info.show');
     Route::post('/personal-info', [PersonalInfoController::class, 'store'])->name('personal-info.store');
@@ -151,14 +182,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/carowner-account-details', [PersonalInfoController::class, 'showCarOwnerAccountDetails'])->name('carowner-account-details.show');
     Route::put('/carowner-account-details', [PersonalInfoController::class, 'updateCarOwnerAccountDetails'])->name('carowner-account-details.update');
 
-    // Report Customer
-    Route::get('/report-customer', function () {
-        $user = Auth::user();
-        $firstName = $user->carOwner->firstname ?? $user->name ?? '';
-        $lastName = $user->carOwner->lastname ?? '';
-        $email = $user->email;
-        return view('report-customers', compact('firstName', 'lastName', 'email'));
-    })->name('report.customer');
+    // Report Customer (for customers)
+    Route::get('/report-customer', [AdminController::class, 'showReportForm'])->name('report.customer');
+
+    // Report Car Owner (for car owners)
+    Route::get('/report-car-owner', [AdminController::class, 'showReportForm'])->name('report.car-owner');
 
     Route::post('/report-customer', [AdminController::class, 'submitReport'])->name('report.customer.submit');
 });

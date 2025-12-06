@@ -1,29 +1,12 @@
-# Task: Fix First Name and Last Name Output in Admin Customers List
+# Booking Cancellation Feature Implementation
 
-## Steps to Complete
-
-### 1. Skip Model Update
-- No change to Customer.php fillable, as per user feedback; use existing 'firstname', 'lastname'.
-
-### 2. Update AdminController
-- Edit app/Http/Controllers/AdminController.php
-- In listAllCustomers() method, change query to User::where('user_type', 'customer')->with('customer')->get();
-- This eager loads the Customer relationship for each User.
-
-### 3. Update Blade File [Completed]
-- Edit resources/views/admin-customers-list.blade.php
-- Updated all instances of first_name/last_name to $customer->customer->firstname and $customer->customer->lastname.
-- Specifically:
-  - h2 full name section: {{ $customer->customer->firstname ?? 'Not Provided' }} {{ $customer->customer->lastname ?? 'Not Provided' }}
-  - First Name p tag: {{ $customer->customer->firstname ?? 'Not Provided' }}
-  - Last Name p tag: {{ $customer->customer->lastname ?? 'Not Provided' }}
-- Removed fallback parsing from $customer->name.
-- Kept email, dates, status on $customer (User).
-
-### 4. Testing and Verification
-- Run `php artisan serve` if not running.
-- Navigate to the admin customers list route.
-- Confirm first and last names display correctly for users like keinji@gmail.com.
-- If issues, check DB data or add debug logs.
-
-Progress: Controller updated, blade file updated. Ready for testing.
+## Tasks
+- [x] Update cancel button in reservation-lists.blade.php to link to new cancel form route
+- [x] Add new route (GET /cancel-booking/{booking_id}) in web.php
+- [x] Add showCancelForm method in CustomerController to display the form
+- [x] Create cancel-booking.blade.php form with cancellation fields
+- [x] Add route (POST /cancel-booking/{booking_id}) for form submission
+- [x] Add processCancelForm method in CustomerController to handle submission
+- [x] Update cancel button condition to exclude 'cancellation_requested' status
+- [x] Update migration to add cancellation fields and status
+- [x] Run migration to apply database changes

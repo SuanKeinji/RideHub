@@ -16,6 +16,32 @@ use Illuminate\Support\Facades\Http;
 
 class BookingController extends Controller
 {
+
+/**
+ * Show the cancel booking form.
+ */
+public function cancelForm($id)
+{
+    $booking = Booking::findOrFail($id);
+
+    // Ensure the booking belongs to the authenticated user
+    if ($booking->customer_id !== Auth::id()) {
+        abort(403, 'Unauthorized');
+    }
+
+    // Only allow cancellation request if status is not completed, cancelled, or already requested
+    if (in_array($booking->status, ['completed', 'cancelled', 'cancellation_requested'])) {
+        return redirect()->route('reservation-lists')->with('error', 'This booking cannot be cancelled.');
+    }
+
+    $vehicle = $this->findVehicleByVehicleId($booking->vehicle_id);
+
+    return view('cancel-booking', [
+        'booking' => $booking,
+        'vehicle' => $vehicle,
+    ]);
+}
+
     /**
      * Helper method to find a vehicle by vehicle_id across all tables
      */

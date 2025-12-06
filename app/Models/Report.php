@@ -15,7 +15,10 @@ class Report extends Model
         'reported_id',
         'subject',
         'details',
-        'status'
+        'status',
+        'image1_path',
+        'image2_path',
+        'image3_path'
     ];
 
     public function reporter()

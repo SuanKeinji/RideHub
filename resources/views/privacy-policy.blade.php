@@ -7,28 +7,33 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
 </head>
-<body class="bg-gray-100 text-gray-800">
-    <nav class="bg-black text-white px-6 py-4 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="bg-white rounded-full p-2">
-                    <i class="fas fa-car text-black text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold">RIDEHUB</h1>
-                    <p class="text-xs text-gray-300">TRANSPORTATION</p>
-                </div>
+<style>
+body {
+    margin: 0;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    background: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRhcmslMjBjYXJ8ZW58MHx8MHx8fDA%3D&fm=jpg&q=60&w=3000') 
+        no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Inter', sans-serif;
+    backdrop-filter: blur(6px);
+}
+</style>
+<body>
+    <nav class="bg-black text-white px-6">
+    <div class="max-w-7xl mx-auto flex justify-between items-center h-20"> 
+        <div class="flex items-center space-x-3">
+            <div class="h-full flex items-center">
+                  <a href="{{ url('/') }}"> 
+                    <img src="{{ asset('logo.png') }}" alt="RideHub Logo" class="logo-img h-[80px] w-auto object-contain" />
+                 </a>
             </div>
-
+        </div>
             <div class="hidden md:flex items-center space-x-8">
-                <a href="{{ route('dashboard') }}" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">HOME</a>
-                <a href="#" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">RESERVATION</a>
-                <form method="POST" action="{{ route('logout') }}" class="inline">
-                    @csrf
-                    <button type="submit" class="hover:text-blue-400 hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">LOGIN</button>
-                </form>
+                <a href="/login" class="hover:bg-neutral-700 hover:rounded-md hover:py-1 px-2 transition duration-300">Login</a>
+                <a href="/register" class="hover:bg-neutral-700 hover:rounded-md hover:py-1 px-2 transition duration-300">Register</a>
             </div>
-
             <!-- Mobile menu button -->
             <div class="md:hidden">
                 <i class="fas fa-bars text-xl"></i>
@@ -37,7 +42,7 @@
     </nav>
 
     <!-- Privacy Policy Section -->
-    <section class="max-w-5xl mx-auto px-6 py-10 bg-white mt-6 shadow rounded-lg">
+    <section class="text-white max-w-5xl mx-auto px-6 py-10 bg-black/80 backdrop-blur-md mt-28 shadow rounded-lg">
         <h2 class="text-3xl font-bold mb-4">Privacy Policy</h2>
         <p class="text-sm text-gray-500 mb-6">Effective Date: [October 18, 2025]</p>
 

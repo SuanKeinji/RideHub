@@ -4,17 +4,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Reservations | RideHub</title>
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Favicon (optional) -->
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 </head>
-<body class="bg-gray-100 text-gray-900">
+
+<style>
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+    main {
+        flex: 1;
+    }
+    body {
+        margin: 0;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        background: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRhcmslMjBjYXJ8ZW58MHx8MHx8fDA%3D&fm=jpg&q=60&w=3000') 
+        no-repeat center center fixed;
+        background-size: cover;
+        font-family: 'Inter', sans-serif;
+        backdrop-filter: blur(6px);
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      background-color: black;
+      color: white;
+      z-index: 50;
+    }
+    .reservation-card{
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            padding: 16px;
+            width: 90%;
+            margin: 150px auto 0 auto;
+            background-color: rgba(31, 35, 46, 0.85);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: white;
+    }
+    .reservation-card:hover {
+  transform: translateY(-6px) scale(1.03);
+  border-color: #ffffff;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.35),
+              0 4px 12px rgba(0, 0, 0, 0.25);
+}
+</style>
+
+<body>
   <!-- Navigation -->
     <nav class="bg-black text-white px-6">
     <div class="max-w-7xl mx-auto flex justify-between items-center h-20"> 
@@ -42,11 +87,11 @@
 
 
     <!-- Reservations Section -->
-    <main class="max-w-7xl mx-auto py-12 px-6">
-        <h1 class="text-4xl font-bold mb-8 text-gray-800 text-center">My Reservations</h1>
+    <main class=" py-12">
+        <h1 class="text-4xl font-bold text-white text-center -mb-20">My Reservations</h1>
 
         @if (count($bookings) > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class=" grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ">
                 @foreach ($bookings as $item)
                     @php
                         $vehicle = $item['vehicle'];
@@ -60,9 +105,9 @@
                         };
                     @endphp
 
-                    <div class="bg-white shadow-lg rounded-xl overflow-hidden hover:shadow-2xl transition transform hover:scale-105 duration-300">
+                    <div class="reservation-card overflow-hidden">
                         <!-- Vehicle Image -->
-                        @if (!empty($vehicle->image_path) && file_exists(storage_path('app/public/' . $vehicle->image_path)))
+                        @if (!empty($vehicle->image_path) && file_exists(public_path('storage/' . $vehicle->image_path)))
                             <img src="{{ asset('storage/' . $vehicle->image_path) }}" alt="Vehicle Image" class="w-full h-48 object-cover">
                         @elseif (!empty($vehicle->image))
                             <img src="{{ asset('storage/' . $vehicle->image) }}" alt="Vehicle Image" class="w-full h-48 object-cover">
@@ -74,43 +119,47 @@
 
                         <!-- Vehicle Info -->
                         <div class="p-5">
-                            <h2 class="text-2xl font-semibold text-gray-900 mb-2">
+                            <h2 class="text-2xl font-semibold text-white mb-2">
                                 {{ $vehicle->make ?? 'Unknown Vehicle' }} {{ $vehicle->model ?? '' }}
                             </h2>
-                            <p class="text-gray-600 mb-1"><strong>Booking ID:</strong> {{ $booking->id ?? '—' }}</p>
-                            <p class="text-gray-600 mb-1"><strong>Vehicle Class:</strong> {{ $vehicleClass }}</p>
-                            <p class="text-gray-600 mb-1">
+                            <p class="text-gray-300 mb-1"><strong>Booking ID:</strong> {{ $booking->id ?? '—' }}</p>
+                            <p class="text-gray-300 mb-1"><strong>Vehicle Class:</strong> {{ $vehicleClass }}</p>
+                            <p class="text-gray-300 mb-1">
                                 <strong>Status:</strong>
-                                <span class="px-2 py-1 rounded-md text-white 
-                                    @if(($booking->status ?? '') === 'approved') bg-green-600 
-                                    @elseif(($booking->status ?? '') === 'pending') bg-yellow-500 
-                                    @elseif(($booking->status ?? '') === 'rejected') bg-red-600 
+                                <span class="px-2 py-1 rounded-md text-white
+                                    @if(($booking->status ?? '') === 'active') bg-green-600
+                                    @elseif(($booking->status ?? '') === 'completed') bg-blue-600
+                                    @elseif(($booking->status ?? '') === 'pending') bg-yellow-600
+                                    @elseif(($booking->status ?? '') === 'rejected') bg-red-600
+                                    @elseif(($booking->status ?? '') === 'cancelled') bg-red-600
                                     @else bg-gray-500 @endif">
+                                    
                                     {{ ucfirst($booking->status ?? 'Pending') }}
                                 </span>
                             </p>
-                            <p class="text-gray-600 mb-1"><strong>Start Date:</strong> {{ $booking->pickup_date ? $booking->pickup_date->format('M d, Y') : '' }}</p>
-                            <p class="text-gray-600 mb-1"><strong>End Date:</strong> {{ $booking->dropoff_date ? $booking->dropoff_date->format('M d, Y') : '' }}</p>
-                            <p class="text-gray-800 font-semibold mt-3">
+                            <p class="text-gray-300 mb-1"><strong>Start Date:</strong> {{ $booking->pickup_date ? $booking->pickup_date->format('M d, Y') : '' }}</p>
+                            <p class="text-gray-300 mb-1"><strong>End Date:</strong> {{ $booking->dropoff_date ? $booking->dropoff_date->format('M d, Y') : '' }}</p>
+                            <p class="text-white font-semibold mt-3">
                                 <strong>Total Price:</strong> ₱{{ number_format($booking->total_amount ?? 0, 2) }}
                             </p>
+                            @if(($booking->status ?? '') !== 'completed' && ($booking->status ?? '') !== 'cancelled' && ($booking->status ?? '') !== 'cancellation_requested')
+                                <a href="{{ route('cancel.booking.form', $booking->id) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md transition-colors inline-block mt-3">
+                                    Request Cancellation
+                                </a>
+                            @endif
                         </div>
 
-                        <!-- Source Tag -->
-                        <div class="bg-gray-100 text-gray-600 text-sm px-5 py-3 flex justify-between items-center border-t">
-                            <span>Source: {{ ucfirst($item['source']) }}</span>
-                            <i class="fas fa-clock text-gray-500"></i>
-                        </div>
+
                     </div>
                 @endforeach
             </div>
         @else
-            <p class="text-gray-600 text-center mt-10 text-lg">You have no reservations yet.</p>
+            <p class="text-white text-center mt-60 text-lg">You have no reservations yet.</p>
         @endif
     </main>
 
     <!-- Footer -->
-    <footer class="bg-black text-gray-400 text-center py-4 mt-10">
+    <footer class="text-white text-center mt-10">
         <p>&copy; {{ date('Y') }} RideHub. All Rights Reserved.</p>
     </footer>
 

@@ -7,10 +7,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
+        body {
+            background: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGRhcmslMjBjYXJ8ZW58MHx8MHx8fDA%3D&fm=jpg&q=60&w=3000') 
+                no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(6px);
+        }
         .form-container {
             max-width: 600px;
             margin: 0 auto;
-            background: white;
+            background-color: rgba(31, 35, 46, 0.85);
             border-radius: 12px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             padding: 2rem;
@@ -22,7 +29,7 @@
             display: block;
             margin-bottom: 0.5rem;
             font-weight: 600;
-            color: #374151;
+            color: #fafafa;
         }
         .form-input {
             width: 100%;
@@ -34,11 +41,11 @@
         }
         .form-input:focus {
             outline: none;
-            border-color: #d32f2f;
+            border-color: #3b82f6;
             box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
         }
         .btn-primary {
-            background-color: #d32f2f;
+            background-color: #3b82f6;
             color: white;
             padding: 0.75rem 2rem;
             border: none;
@@ -49,7 +56,7 @@
             width: 100%;
         }
         .btn-primary:hover {
-            background-color: #b71c1c;
+            background-color: #2563eb;
         }
         .btn-secondary {
             background-color: #6b7280;
@@ -79,14 +86,15 @@
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s ease;
+            color:white;
         }
         .gender-option.active {
-            background-color: #d32f2f;
+            background-color: #3b82f6;
             color: white;
-            border-color: #d32f2f;
+            border-color: #3b82f6;
         }
         .gender-option:hover {
-            border-color: #d32f2f;
+            border-color: #3b82f6;
         }
         .password-strength {
             margin-top: 0.5rem;
@@ -97,39 +105,36 @@
         .strength-strong { color: #10b981; }
     </style>
 </head>
-<body class="bg-gray-50">
-    <!-- Navigation -->
+<body>
     <nav class="bg-black text-white px-6">
-    <div class="max-w-7xl mx-auto flex justify-between items-center h-20"> 
-        <!-- Fixed nav height -->
-        
-        <div class="flex items-center space-x-3">
-            <div class="h-full flex items-center"> 
-                <!-- Logo wrapper keeps nav height steady -->
-                <img src="{{ asset('logo.png') }}" alt="RideHub Logo" class="logo-img h-[80px] w-auto object-contain" />
+        <div class="max-w-7xl mx-auto flex justify-between items-center h-20"> 
+            <div class="flex items-center space-x-3">
+                <a href="{{ url('car-owner-dashboard') }}"> 
+                    <div class="h-full flex items-center"> 
+                        <!-- Logo wrapper keeps nav height steady -->
+                        <img src="{{ asset('logo.png') }}" alt="RideHub Logo" class="logo-img h-[80px] w-auto object-contain" />
+                    </div>
+                </a>
             </div>
-        </div>
-
-
-            <div class="hidden md:flex items-center space-x-8">
-                <a href="{{ route('dashboard') }}" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors font-semibold">HOME</a>
-                <a href="#" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">RESERVATION</a>
-                <form method="POST" action="{{ route('logout') }}" class="inline">
+                            <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">LOGOUT</button>
                 </form>
-            </div>
         </div>
     </nav>
+        <div class="py-2 mt-2">
+        <div class="max-w-7xl mx-auto px-6">
+            <a href="{{ route('car-owner-dashboard') }}" class="bg-[rgba(31,35,46,0.65)] border border-[rgba(31,35,46,0.95)] text-white hover:bg-[rgba(31,35,46,0.95)] inline-flex items-center px-4 py-2 rounded-lg shadow-sm transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>
+            </a>
+        </div>
+    </div>
 
     <div class="max-w-4xl mx-auto mt-8 px-4">
         <div class="form-container">
             <div class="text-center mb-8">
-                <div class="w-20 h-20 bg-blue-500 rounded-full flex items-center justify-center text-white text-3xl mx-auto mb-4">
-                    <i class="fas fa-user"></i>
-                </div>
-                <h1 class="text-3xl font-bold text-gray-900 mb-2">Car Owner Account Details</h1>
-                <p class="text-gray-600">Update your personal information and account settings</p>
+                <h1 class="text-3xl font-bold text-white mb-2">Car Owner Account Details</h1>
+                <p class="text-white/60">Update your personal information and account settings</p>
             </div>
 
             @if(session('success'))
@@ -148,9 +153,11 @@
                 </div>
             @endif
 
-            <form id="carOwnerAccountForm" method="POST" action="{{ route('carowner-account-details.update') }}">
+            <form id="carOwnerAccountForm" method="POST" action="{{ route('carowner-account-details.update') }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+
+
 
                 <!-- First Name -->
                 <div class="form-group">
@@ -228,7 +235,7 @@
 
                 <!-- Change Password Section -->
                 <div class="border-t pt-6 mt-8">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Change Password</h3>
+                    <h3 class="text-2xl font-semibold text-white mb-6 text-center">Change Password</h3>
 
                     <!-- Current Password -->
                     <div class="form-group">
@@ -362,6 +369,8 @@
                 document.getElementById('password-match').style.display = 'none';
             }
         }
+
+
 
         // Form validation before submission
         document.getElementById('carOwnerAccountForm').addEventListener('submit', function(e) {

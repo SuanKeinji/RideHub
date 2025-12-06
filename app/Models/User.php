@@ -2,20 +2,18 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'email',
@@ -26,62 +24,13 @@ class User extends Authenticatable
         'gender',
         'contact_number',
         'birth_date',
+        'avatar',
     ];
-
-    public function customer()
-    {
-        return $this->hasOne(Customer::class);
-    }
-
-    public function carOwner()
-    {
-        return $this->hasOne(CarOwner::class);
-    }
-
-    public function bookings()
-    {
-        return $this->hasMany(Booking::class, 'customer_id');
-    }
-
-    public function autos()
-    {
-        return $this->hasMany(Auto::class, 'user_id');
-    }
-
-    public function suvs()
-    {
-        return $this->hasMany(Suv::class, 'user_id');
-    }
-
-    public function vans()
-    {
-        return $this->hasMany(Van::class, 'user_id');
-    }
-
-    public function reportsAsReporter()
-    {
-        return $this->hasMany(Report::class, 'reporter_id');
-    }
-
-    public function reportsAsReported()
-    {
-        return $this->hasMany(Report::class, 'reported_id');
-    }
-
-    public function reports()
-    {
-        return $this->hasMany(Report::class, 'reported_id');
-    }
-
-    public function getNameAttribute()
-    {
-        return $this->first_name . ' ' . $this->last_name;
-    }
 
     /**
      * The attributes that should be hidden for serialization.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $hidden = [
         'password',
@@ -96,7 +45,57 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'birth_date' => 'date',
         ];
+    }
+
+    /**
+     * Get the customer record associated with the user.
+     */
+    public function customer()
+    {
+        return $this->hasOne(Customer::class, 'user_id');
+    }
+
+    /**
+     * Get the car owner record associated with the user.
+     */
+    public function carOwner()
+    {
+        return $this->hasOne(CarOwner::class, 'user_id');
+    }
+
+    /**
+     * Get the bookings for the user.
+     */
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class, 'customer_id');
+    }
+
+    /**
+     * Get the reports made by the user.
+     */
+    public function reportsMade()
+    {
+        return $this->hasMany(Report::class, 'reporter_id');
+    }
+
+    /**
+     * Get the reports received by the user.
+     */
+    public function reportsReceived()
+    {
+        return $this->hasMany(Report::class, 'reported_id');
+    }
+
+    /**
+     * Get all reports associated with the user (both made and received).
+     */
+    public function reports()
+    {
+        return $this->reportsReceived();
     }
 }

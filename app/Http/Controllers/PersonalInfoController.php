@@ -39,6 +39,7 @@ class PersonalInfoController extends Controller
             'address' => 'required|string|max:500',
             'car_owner' => 'sometimes|boolean',
             'zip_code' => 'nullable|string|max:20',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         /** @var \App\Models\User $user */
@@ -73,7 +74,17 @@ class PersonalInfoController extends Controller
             $user->user_type = 'customer';
         }
 
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            $avatarName = time() . '_' . $user->id . '.' . $request->avatar->extension();
+            $request->avatar->storeAs('public/avatars', $avatarName);
+            $user->avatar = $avatarName;
+        }
+
         $user->save();
+
+        // Refresh the authenticated user in session to reflect the updated user_type
+        Auth::setUser($user);
 
         if ($user->user_type === 'car_owner') {
             return redirect('/car-owner-dashboard');
@@ -102,6 +113,7 @@ class PersonalInfoController extends Controller
             'gender' => 'required|in:male,female,other',
             'contact_number' => 'required|string|max:20',
             'birth_date' => 'required|date|before:today',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'current_password' => 'nullable|string',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
@@ -119,6 +131,18 @@ class PersonalInfoController extends Controller
         // Update password if provided
         if ($request->filled('password')) {
             $user->password = bcrypt($request->password);
+        }
+
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            // Delete old avatar if exists
+            if ($user->avatar && file_exists(storage_path('app/public/avatars/' . $user->avatar))) {
+                unlink(storage_path('app/public/avatars/' . $user->avatar));
+            }
+
+            $avatarName = time() . '_' . $user->id . '.' . $request->avatar->extension();
+            $request->avatar->storeAs('public/avatars', $avatarName);
+            $user->avatar = $avatarName;
         }
 
         // Update user personal information
@@ -173,6 +197,7 @@ class PersonalInfoController extends Controller
             'birth_date' => 'nullable|date|before:today',
             'zip_code' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'email' => 'nullable|email|max:255',
             'current_password' => 'nullable|string',
             'password' => 'nullable|string|min:8|confirmed',
@@ -190,6 +215,18 @@ class PersonalInfoController extends Controller
         // Update password if provided
         if ($request->filled('password')) {
             $user->password = bcrypt($request->password);
+        }
+
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            // Delete old avatar if exists
+            if ($user->avatar && file_exists(storage_path('app/public/avatars/' . $user->avatar))) {
+                unlink(storage_path('app/public/avatars/' . $user->avatar));
+            }
+
+            $avatarName = time() . '_' . $user->id . '.' . $request->avatar->extension();
+            $request->avatar->storeAs('public/avatars', $avatarName);
+            $user->avatar = $avatarName;
         }
 
         // Update user personal information (only if provided)

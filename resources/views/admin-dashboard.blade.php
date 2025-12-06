@@ -8,15 +8,23 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        .admin-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            background: url('https://images.unsplash.com/photo-1495435229349-e86db7bfa013?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y2FyJTIwYmFja2dyb3VuZHxlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000') 
+                no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(2px);
         }
-        .stats-card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(3,3,3,0.3);
-            padding: 24px;
 
+        .stats-card {
+            background-color: rgba(33, 34, 41, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(248, 240, 240, 0.3);
+            padding: 24px;
         }
         .stats-card:hover {
   box-shadow: 0 8px 20px rgba(5,5,5,0.5);
@@ -100,48 +108,56 @@
         }
     </style>
 </head>
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="bg-black text-white px-6 py-4">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center space-x-6">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-car text-white text-3xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-3xl font-bold">RideHub</h1>
-                    <p class="text-xs text-gray-300">ADMINISTRATION</p>
+<body>
+
+    <nav class="bg-black text-white px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center h-20">
+            <div class="flex items-center space-x-3">
+                <div class="h-full flex items-center">
+                    <img src="{{ asset('logo.png') }}" alt="RideHub Logo" class="logo-img h-[80px] w-auto object-contain" />
                 </div>
             </div>
             <div class="hidden md:flex items-center space-x-8">
-                <a href="" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors font-semibold">DASHBOARD</a>
+                <a href="{{ route('admin-dashboard') }}" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors font-semibold">DASHBOARD</a>
                 <a href="{{ route('admin-dashboard') }}" class="hover:text-blue-400 transition-colors bg-blue-600 px-3 py-1 rounded">ADMIN</a>
                 <form method="POST" action="{{ route('admin.logout') }}" class="inline">
                     @csrf
                     <button type="submit" class="hover:bg-neutral-700 px-4 py-2 rounded-lg transition-colors">LOGOUT</button>
                 </form>
             </div>
+
+            <div id="hamburgerBtn" class="md:hidden cursor-pointer">
+                <i class="fas fa-bars text-2xl"></i>
+            </div>
+        </div>
+
+        <!-- MOBILE MENU -->
+        <div id="mobileMenu" class="hidden flex flex-col space-y-3 mt-4 md:hidden">
+            <a href="{{ route('admin-dashboard') }}" class="px-4 py-2 rounded-lg bg-neutral-800">DASHBOARD</a>
+            <a href="{{ route('admin-dashboard') }}" class="px-4 py-2 rounded-lg bg-blue-600">ADMIN</a>
+
+            <form method="POST" action="{{ route('admin.logout') }}">
+                @csrf
+                <button class="w-full text-left px-4 py-2 bg-neutral-800 rounded-lg">LOGOUT</button>
+            </form>
+        </div>
         </div>
     </nav>
 
-    <!-- Header -->
-    <div class="admin-gradient py-16 px-4">
-        <div class="max-w-7xl mx-auto text-center text-white">
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8 ">
+        <div class="max-w-7xl mx-auto text-center text-white mb-20">
             <h1 class="text-4xl font-bold mb-4">Admin Dashboard</h1>
             <p class="text-xl">Comprehensive overview of the RideHub platform</p>
         </div>
-    </div>
-
-    <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 py-8">
         <!-- Statistics Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 ">
             <!-- Total Car Owners -->
-            <div class="stats-card">
+            <div class="stats-card ">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm font-medium">Total Car Owners</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $carOwnersCount ?? 0 }}</p>
+                        <p class="text-white/90 text-sm font-medium">Total Car Owners</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $carOwnersCount ?? 0 }}</p>
                         <div class="mt-2">
                             <a href="{{ route('admin.car-owners.list') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium inline-flex items-center">
                                 <i class="fas fa-arrow-right mr-1"></i>Manage Car Owners List
@@ -158,8 +174,8 @@
             <div class="stats-card">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm font-medium">Total Customers</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $customersCount ?? 0 }}</p>
+                        <p class="text-white/90 text-sm font-medium">Total Customers</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $customersCount ?? 0 }}</p>
                         <div class="mt-2">
                             <a href="{{ route('admin.customers.list') }}" class="text-green-600 hover:text-green-800 text-sm font-medium inline-flex items-center">
                                 <i class="fas fa-arrow-right mr-1"></i>Manage Customers List
@@ -176,8 +192,8 @@
             <div class="stats-card">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm font-medium">Total Cars</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $totalCars ?? 0 }}</p>
+                        <p class="text-white/90 text-sm font-medium">Total Cars</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $totalCars ?? 0 }}</p>
                         <div class="mt-2">
                             <a href="{{ route('admin.cars.list') }}" class="text-purple-600 hover:text-purple-800 text-sm font-medium inline-flex items-center">
                                 <i class="fas fa-arrow-right mr-1"></i>Manage Cars List
@@ -194,11 +210,34 @@
             <div class="stats-card">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm font-medium">Active Bookings</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $activeBookingsCount ?? 0 }}</p>
+                        <p class="text-white/90 text-sm font-medium">Active Bookings</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $activeBookingsCount ?? 0 }}</p>
+                        <div class="mt-2">
+                            <a href="{{ route('admin.active-bookings.list') }}" class="text-orange-600 hover:text-orange-800 text-sm font-medium inline-flex items-center">
+                                <i class="fas fa-arrow-right mr-1"></i>Manage Active Bookings
+                            </a>
+                        </div>
                     </div>
                     <div class="stats-icon bg-orange-100 text-orange-600">
                         <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cancelled Bookings -->
+            <div class="stats-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-white/90 text-sm font-medium">Cancelled Bookings</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $cancelledBookingsCount ?? 0 }}</p>
+                        <div class="mt-2">
+                            <a href="{{ route('admin.cancelled-bookings.list') }}" class="text-red-600 hover:text-red-800 text-sm font-medium inline-flex items-center">
+                                <i class="fas fa-arrow-right mr-1"></i>View Cancelled Bookings
+                            </a>
+                        </div>
+                    </div>
+                    <div class="stats-icon bg-red-100 text-red-600">
+                        <i class="fas fa-calendar-times"></i>
                     </div>
                 </div>
             </div>
@@ -207,8 +246,8 @@
             <div class="stats-card">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm font-medium">Reported Customers</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $reportedCustomersCount ?? 0 }}</p>
+                        <p class="text-white/90 text-sm font-medium">Reported Customers</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $reportedCustomersCount ?? 0 }}</p>
                     </div>
                     <div class="stats-icon bg-red-100 text-red-600">
                         <i class="fas fa-exclamation-triangle"></i>
@@ -225,44 +264,51 @@
             <div class="stats-card">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm font-medium">Reported Car Owners</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $reportedCarOwnersCount ?? 0 }}</p>
+                        <p class="text-white/90 text-sm font-medium">Reported Car Owners</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $reportedCarOwnersCount ?? 0 }}</p>
                     </div>
                     <div class="stats-icon bg-orange-100 text-orange-600">
                         <i class="fas fa-exclamation-triangle"></i>
                     </div>
                 </div>
-            </div>
-
-            <!-- Manage Cars -->
-            <div class="stats-card">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-600 text-sm font-medium">Manage Cars</p>
-                        <p class="text-lg font-semibold text-gray-900">View & Edit Fleet</p>
-                    </div>
-                    <div class="stats-icon bg-purple-100 text-purple-600">
-                        <i class="fas fa-car"></i>
-                    </div>
-                </div>
                 <div class="mt-4">
-                    <a href="{{ route('admin.pending-vehicles') }}" class="text-purple-600 hover:text-purple-800 text-sm font-medium">
-                        <i class="fas fa-arrow-right mr-1"></i>Review Pending Cars
+                    <a href="{{ route('admin.reported-car-owners') }}" class="text-orange-600 hover:text-orange-800 text-sm font-medium">
+                        <i class="fas fa-arrow-right mr-1"></i>Manage Reported Car Owners
                     </a>
                 </div>
             </div>
+
+            <!-- Banned Users -->
+            <div class="stats-card">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-white/90 text-sm font-medium">Banned Users</p>
+                        <p class="text-3xl font-bold text-white/90">{{ $bannedUsersCount ?? 0 }}</p>
+                    </div>
+                    <div class="stats-icon bg-red-100 text-red-600">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{{ route('admin.banned-users') }}" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                        <i class="fas fa-arrow-right mr-1"></i>View Banned Users
+                    </a>
+                </div>
+            </div>
+
+
         </div>
 
         <!-- Interactive Pie Chart Section -->
         <div class="mb-8">
-            <div class="bg-white rounded-lg shadow-lg shadow-gray-400 border-2 border-gray-300 p-6">
-                <h3 class="text-xl font-bold text-gray-900 mb-6 text-center">
+            <div class="bg-[rgba(33,34,41,0.95)] rounded-lg shadow-lg shadow-gray-400 p-6">
+                <h3 class="text-xl font-bold text-white/90 mb-6 text-center">
                     <i class="fas fa-chart-pie mr-2 text-blue-600"></i>Platform Overview
                 </h3>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <!-- Overall Pie Chart -->
                     <div class="flex flex-col items-center">
-                        <h4 class="text-lg font-semibold text-gray-700 mb-2">Overall</h4>
+                        <h4 class="text-lg font-semibold text-white mb-2">Overall</h4>
                         <canvas id="overallChart" width="250" height="250"></canvas>
                     </div>
 
@@ -271,264 +317,19 @@
                         <div id="chart-legend" class="space-y-3 mb-6">
                             <!-- Legend will be populated by Chart.js -->
                         </div>
-                        <div class="text-center">
-                            <p class="text-sm text-gray-600 mb-2">💡 Click on any section to view details</p>
-                            <button id="show-all-sections" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                                <i class="fas fa-eye mr-1"></i>Show All Sections
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Dashboard Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Left Column - Car Owners & Customers -->
-            <div class="lg:col-span-2 space-y-8">
-                <!-- Car Owners Section -->
-                <div class="table-container" id="car-owners-section">
-                    <div class="table-header">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-users mr-2 text-blue-600"></i>Car Owners
-                        </h3>
-                    </div>
-                    <div class="table-body">
-                        @forelse($carOwners ?? [] as $owner)
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-4">
-                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-user text-blue-600"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-900">{{ $owner->name ?? 'N/A' }}</p>
-                                        <p class="text-sm text-gray-500">{{ $owner->email ?? 'N/A' }}</p>
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <span class="status-badge status-active">Active</span>
-                                </div>
-                            </div>
-                        </div>
-                        @empty
-                        <div class="table-row">
-                            <p class="text-gray-500 text-center py-8">No car owners found.</p>
-                        </div>
-                        @endforelse
-                    </div>
-                </div>
-
-                <!-- Customers Section -->
-                <div class="table-container" id="customers-section">
-                    <div class="table-header">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-user-friends mr-2 text-green-600"></i>Customers
-                        </h3>
-                    </div>
-                    <div class="table-body">
-                        @forelse($customers ?? [] as $customer)
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-4">
-                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-user text-green-600"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-900">{{ $customer->name ?? 'N/A' }}</p>
-                                        <p class="text-sm text-gray-500">{{ $customer->email ?? 'N/A' }}</p>
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <span class="status-badge status-active">Active</span>
-                                </div>
-                            </div>
-                        </div>
-                        @empty
-                        <div class="table-row">
-                            <p class="text-gray-500 text-center py-8">No customers found.</p>
-                        </div>
-                        @endforelse
-                    </div>
-                </div>
-
-                <!-- Active Bookings Section -->
-                <div class="table-container" id="bookings-section">
-                    <div class="table-header">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-calendar-check mr-2 text-orange-600"></i>Active Bookings
-                        </h3>
-                    </div>
-                    <div class="table-body">
-                        @forelse($activeBookings ?? [] as $booking)
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-4">
-                                    <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-calendar text-orange-600"></i>
-                                    </div>
-                                    <div>
-                                        <p class="font-semibold text-gray-900">Booking #{{ $booking->id ?? 'N/A' }}</p>
-                                        <p class="text-sm text-gray-500">{{ $booking->created_at ?? 'N/A' }}</p>
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <span class="status-badge status-active">Active</span>
-                                    <p class="text-sm text-gray-500 mt-1">{{ $booking->status ?? 'Active' }}</p>
-                                </div>
-                            </div>
-                        </div>
-                        @empty
-                        <div class="table-row">
-                            <p class="text-gray-500 text-center py-8">No active bookings found.</p>
-                        </div>
-                        @endforelse
-                    </div>
-                </div>
-
-                <!-- Pending Reports Section -->
-                <div class="table-container" id="reports-section">
-                    <div class="table-header">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-exclamation-triangle mr-2 text-red-600"></i>Pending Reports
-                        </h3>
-                    </div>
-                    <div class="table-body">
-                        @forelse($pendingReports ?? [] as $report)
-                        <div class="table-row">
-                            <div class="flex items-start justify-between">
-                                <div class="flex items-start space-x-4">
-                                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-user text-red-600"></i>
-                                    </div>
-                                    <div class="flex-1">
-                                        <div class="mb-2">
-                                            <p class="font-semibold text-gray-900">Reported by: {{ $report->reporter->name ?? 'N/A' }} ({{ $report->reporter->user_type ?? 'N/A' }})</p>
-                                            <p class="text-sm text-gray-500">{{ $report->reporter->email ?? 'N/A' }}</p>
-                                        </div>
-                                        <div class="border-l-2 border-gray-300 pl-3">
-                                            <p class="font-semibold text-gray-900">Reported User: {{ $report->reported->name ?? 'N/A' }}</p>
-                                            <p class="text-sm text-gray-500">{{ $report->reported->email ?? 'N/A' }}</p>
-                                            <a href="{{ route('admin.view.user.reports', $report->reported_id) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium inline-flex items-center mt-1">
-                                                <i class="fas fa-eye mr-1"></i>View All Complaints
-                                            </a>
-                                        </div>
-                                        <p class="font-medium text-gray-800 mt-2">{{ $report->subject }}</p>
-                                        <p class="text-sm text-gray-600 mt-1">{{ Str::limit($report->details, 100) }}</p>
-                                        <p class="text-xs text-gray-400 mt-1">{{ $report->created_at->format('M d, Y H:i') }}</p>
-                                    </div>
-                                </div>
-                                <div class="text-right space-y-2">
-                                    <form method="POST" action="{{ route('admin.report.warn', $report->id) }}" class="inline">
-                                        @csrf
-                                        <button type="submit" class="bg-yellow-500 text-white px-3 py-1 rounded text-sm hover:bg-yellow-600 transition-colors">
-                                            <i class="fas fa-exclamation-triangle mr-1"></i>Warn
-                                        </button>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.report.ban', $report->id) }}" class="inline ml-2">
-                                        @csrf
-                                        <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600 transition-colors">
-                                            <i class="fas fa-ban mr-1"></i>Ban
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                        @empty
-                        <div class="table-row">
-                            <p class="text-gray-500 text-center py-8">No pending reports found.</p>
-                        </div>
-                        @endforelse
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Column - Cars Overview & Recent Activity -->
-            <div class="space-y-8">
-                <!-- Cars by Type -->
-                <div class="table-container" id="cars-section">
-                    <div class="table-header">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-car mr-2 text-purple-600"></i>Cars Overview
-                        </h3>
-                    </div>
-                    <div class="table-body">
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-car text-blue-600 text-sm"></i>
-                                    </div>
-                                    <span class="font-medium">Auto</span>
-                                </div>
-                                <span class="font-bold text-gray-900">{{ $autoCount ?? 0 }}</span>
-                            </div>
-                        </div>
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-suv text-green-600 text-sm"></i>
-                                    </div>
-                                    <span class="font-medium">SUV</span>
-                                </div>
-                                <span class="font-bold text-gray-900">{{ $suvCount ?? 0 }}</span>
-                            </div>
-                        </div>
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
-                                        <i class="fas fa-van-shuttle text-orange-600 text-sm"></i>
-                                    </div>
-                                    <span class="font-medium">Van</span>
-                                </div>
-                                <span class="font-bold text-gray-900">{{ $vanCount ?? 0 }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
-
-                <!-- System Status -->
-                <div class="table-container" id="system-section">
-                    <div class="table-header">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-server mr-2 text-gray-600"></i>System Status
-                        </h3>
-                    </div>
-                    <div class="table-body">
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <span class="font-medium">Database</span>
-                                <span class="status-badge status-active">Online</span>
-                            </div>
-                        </div>
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <span class="font-medium">File Storage</span>
-                                <span class="status-badge status-active">Online</span>
-                            </div>
-                        </div>
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <span class="font-medium">Email Service</span>
-                                <span class="status-badge status-active">Online</span>
-                            </div>
-                        </div>
-                        <div class="table-row">
-                            <div class="flex items-center justify-between">
-                                <span class="font-medium">Payment Gateway</span>
-                                <span class="status-badge status-active">Online</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+        <script>
+        const hamburgerBtn = document.getElementById("hamburgerBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
 
+        hamburgerBtn.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+        });
+    </script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Get data from PHP variables
@@ -537,6 +338,7 @@
             const autoCount = {{ $autoCount ?? 0 }};
             const suvCount = {{ $suvCount ?? 0 }};
             const vanCount = {{ $vanCount ?? 0 }};
+            const cancelledBookingsCount = {{ $cancelledBookingsCount ?? 0 }};
 
             // Calculate total vehicles
             const totalVehicles = autoCount + suvCount + vanCount;
@@ -547,10 +349,10 @@
                 const overallChart = new Chart(overallCanvas.getContext('2d'), {
                     type: 'pie',
                     data: {
-                        labels: ['Car Owners', 'Customers', 'Vehicles'],
+                        labels: ['Car Owners', 'Customers', 'Vehicles', 'Active Bookings', 'Cancelled Bookings'],
                         datasets: [{
-                            data: [carOwnersCount, customersCount, totalVehicles],
-                            backgroundColor: ['#3B82F6', '#10B981', '#8B5CF6'],
+                            data: [carOwnersCount, customersCount, totalVehicles, {{ $activeBookingsCount ?? 0 }}, cancelledBookingsCount],
+                            backgroundColor: ['#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444'],
                             borderWidth: 2,
                             borderColor: '#ffffff',
                             hoverBorderWidth: 3,
@@ -606,7 +408,7 @@
                                 <div class="w-4 h-4 rounded-full" style="background-color: ${color}"></div>
                                 <span class="font-medium text-gray-700">${label}</span>
                             </div>
-                            <span class="font-bold text-gray-900">${value}</span>
+                            <span class="font-bold text-white/90">${value}</span>
                         `;
 
                         legendItem.addEventListener('click', () => {
@@ -617,74 +419,9 @@
                     });
                 }
             }
-
-            // Function to toggle section visibility
-            function toggleSectionVisibility(clickedIndex) {
-                const showAllBtn = document.getElementById('show-all-sections');
-                if (!showAllBtn) return;
-
-                // Hide all sections first
-                hideAllSections();
-
-                // Show specific section based on clicked index
-                switch(clickedIndex) {
-                    case 0: // Car Owners
-                        const carOwnersSection = document.getElementById('car-owners-section');
-                        if (carOwnersSection) {
-                            carOwnersSection.style.display = 'block';
-                        }
-                        break;
-                    case 1: // Customers
-                        const customersSection = document.getElementById('customers-section');
-                        if (customersSection) {
-                            customersSection.style.display = 'block';
-                        }
-                        break;
-                    case 2: // Vehicles
-                        const carsSection = document.getElementById('cars-section');
-                        if (carsSection) {
-                            carsSection.style.display = 'block';
-                        }
-                        break;
-                }
-
-                // Update show all button text
-                showAllBtn.textContent = 'Show All Sections';
-            }
-
-            // Function to hide all sections
-            function hideAllSections() {
-                const sections = document.querySelectorAll('.table-container');
-                sections.forEach(section => {
-                    section.style.display = 'none';
-                });
-            }
-
-            // Show all sections function
-            function showAllSections() {
-                const sections = document.querySelectorAll('.table-container');
-                sections.forEach(section => {
-                    section.style.display = 'block';
-                });
-                const showAllBtn = document.getElementById('show-all-sections');
-                if (showAllBtn) {
-                    showAllBtn.textContent = 'Showing All Sections';
-                }
-            }
-
-            // Show all sections button event listener
-            const showAllBtn = document.getElementById('show-all-sections');
-            if (showAllBtn) {
-                showAllBtn.addEventListener('click', showAllSections);
-            }
-
-            // All sections are visible by default - no need to call showAllSections initially
-
-            // Remove the interval to prevent any performance issues
-            // setInterval(function() {
-            //     console.log('Refreshing dashboard data...');
-            // }, 120000);
         });
     </script>
 </body>
 </html>
+
+<!-- php artisan db:seed --class=AdminUserSeeder -->

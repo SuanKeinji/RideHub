@@ -11,17 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Add availability_status to autos table
         Schema::table('autos', function (Blueprint $table) {
             $table->enum('availability_status', ['available', 'not_available', 'in_use'])->default('available');
         });
 
-        // Add availability_status to vans table
         Schema::table('vans', function (Blueprint $table) {
             $table->enum('availability_status', ['available', 'not_available', 'in_use'])->default('available');
         });
 
-        // Add availability_status to suvs table
         Schema::table('suvs', function (Blueprint $table) {
             $table->enum('availability_status', ['available', 'not_available', 'in_use'])->default('available');
         });

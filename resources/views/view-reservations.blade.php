@@ -7,13 +7,21 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        .hero-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            background: url('https://images.unsplash.com/photo-1495435229349-e86db7bfa013?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y2FyJTIwYmFja2dyb3VuZHxlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000') 
+                no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(2px);
         }
         .form-container {
-            background: white;
+            background: rgba(33,34,41,0.95);
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(97, 96, 96, 0.1);
             padding: 32px;
         }
         .form-group {
@@ -22,13 +30,13 @@
         .form-label {
             display: block;
             font-weight: 600;
-            color: #374151;
+            color: white;
             margin-bottom: 8px;
         }
         .form-input {
             width: 100%;
             padding: 12px 16px;
-            border: 2px solid #e5e7eb;
+            border: 2px solid #838383ff;
             border-radius: 8px;
             font-size: 16px;
             transition: border-color 0.3s ease;
@@ -106,10 +114,10 @@
         .section-title {
             font-size: 18px;
             font-weight: 700;
-            color: #1f2937;
+            color: white;
             margin-bottom: 16px;
             padding-bottom: 8px;
-            border-bottom: 2px solid #e5e7eb;
+            border-bottom: 2px solid #b8b8b8ff;
         }
         .date-time-grid {
             display: grid;
@@ -122,8 +130,8 @@
             }
         }
         .vehicle-summary {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: rgba(33,34,41,0.95);
+            border: 1px solid #838383ff;
             border-radius: 8px;
             padding: 16px;
             margin-bottom: 24px;
@@ -145,15 +153,15 @@
         }
         .vehicle-summary-label {
             font-weight: 600;
-            color: #4b5563;
+            color: white;
         }
         .vehicle-summary-value {
-            color: #1f2937;
+            color: #c2c2c2ff;
             font-weight: 500;
         }
     </style>
 </head>
-<body class="bg-gray-50">
+<body>
     <!-- Navigation -->
     <nav class="bg-black text-white px-6 py-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -306,7 +314,7 @@
                 <div class="form-group">
                     <label class="form-label" for="additional_driver_switch">Additional Driver</label>
                     <div class="flex items-center justify-between">
-                        <span class="text-gray-600">Add driver - 1,500</span>
+                        <span class="text-gray-300">Add driver - 1,500</span>
                         <label class="switch" for="additional_driver_switch">
                             <input type="checkbox" name="additional_driver" id="additional_driver_switch">
                             <span class="slider"></span>
@@ -315,12 +323,12 @@
                 </div>
             
                 <!-- Submit Buttons -->
-                <div class="form-group flex justify-between items-center pt-6 border-t relative">
+                <div class="form-group flex justify-between items-center pt-6 border-t relative gap-2">
                     <a href="{{ route('browse-available-cars') }}" class="btn-secondary">
                         <i class="fas fa-arrow-left mr-2"></i>Back to Browse
                     </a>
 
-                    <div class="flex gap-4 items-center">
+                    <div class="flex gap-2 items-center">
                         <!-- Reset Button -->
                         <button type="reset" class="btn-secondary">
                             <i class="fas fa-undo mr-2"></i>Reset
